@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+
+import '../analysis/password_checker.dart';
 import '../core/trie.dart';
 
 void main() => runApp(const TrieTestApp());
@@ -10,7 +11,7 @@ class TrieTestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Trie Substring Test',
+      title: 'Trie Password Checker',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -35,7 +36,7 @@ class _TrieTestPageState extends State<TrieTestPage> {
 
   final TextEditingController _input = TextEditingController();
 
-  String _result = 'Insert common words, then test a string.';
+  String _result = 'Insert common words, then test a password.';
 
   @override
   void dispose() {
@@ -45,7 +46,6 @@ class _TrieTestPageState extends State<TrieTestPage> {
 
   String get _text => _input.text.trim();
 
-  // Insert common word
   void _insert() {
     final word = _text;
 
@@ -60,30 +60,28 @@ class _TrieTestPageState extends State<TrieTestPage> {
       } else {
         _tree.insert(word);
         _words.add(word);
-        _result = 'Inserted "$word" successfully.';
+        _result = 'Inserted "$word".';
       }
-
       _input.clear();
     });
   }
 
-  // Check whether any inserted word exists as a substring
   void _check() {
     final input = _text;
 
     if (input.isEmpty) {
-      setState(() => _result = 'Enter text to check.');
+      setState(() => _result = 'Enter a password to check.');
       return;
     }
 
-    setState(() {
-      final found = _tree.containsCommonWord(input);
+    final report = PasswordChecker(_tree).check(input);
 
-      if (found) {
-        _result = 'Weak!\nA common word exists inside "$input".';
-      } else {
-        _result = 'No common word found inside "$input".';
-      }
+    setState(() {
+      final reasons = report.reasons.isEmpty
+          ? 'No weaknesses found.'
+          : report.reasons.map((r) => '- $r').join('\n');
+
+      _result = 'Strength: ${report.label} (${report.score}/6)\n$reasons';
     });
   }
 
@@ -91,8 +89,8 @@ class _TrieTestPageState extends State<TrieTestPage> {
     setState(() {
       _tree = PrefixTree();
       _words.clear();
-      _result = 'Trie cleared.';
       _input.clear();
+      _result = 'Trie cleared.';
     });
   }
 
@@ -100,7 +98,7 @@ class _TrieTestPageState extends State<TrieTestPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trie Substring Test'),
+        title: const Text('Trie Password Checker'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -110,15 +108,13 @@ class _TrieTestPageState extends State<TrieTestPage> {
             TextField(
               controller: _input,
               decoration: const InputDecoration(
-                labelText: 'Enter word or text',
+                labelText: 'Word or password',
                 hintText: 'Example: mypassword123',
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => _check(),
             ),
-
             const SizedBox(height: 12),
-
             Row(
               children: [
                 Expanded(
@@ -131,7 +127,7 @@ class _TrieTestPageState extends State<TrieTestPage> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: _check,
-                    child: const Text('Check Substring'),
+                    child: const Text('Check Password'),
                   ),
                 ),
                 IconButton(
@@ -141,9 +137,7 @@ class _TrieTestPageState extends State<TrieTestPage> {
                 ),
               ],
             ),
-
             const SizedBox(height: 16),
-
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -153,16 +147,12 @@ class _TrieTestPageState extends State<TrieTestPage> {
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
-
             Text(
               'Common words (${_words.length})',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-
             const SizedBox(height: 8),
-
             Expanded(
               child: _words.isEmpty
                   ? const Center(
