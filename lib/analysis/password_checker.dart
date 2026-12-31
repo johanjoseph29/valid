@@ -1,6 +1,4 @@
 
-import '../core/trie.dart';
-
 class PasswordReport {
   final int score;
   final String label;
@@ -14,9 +12,9 @@ class PasswordReport {
 }
 
 class PasswordChecker {
-  final PrefixTree dictionary;
+  final bool Function(String) containsCommonWord;
 
-  PasswordChecker(this.dictionary);
+  PasswordChecker(this.containsCommonWord);
 
   static const int minLength = 12;
 
@@ -71,7 +69,7 @@ class PasswordChecker {
       reasons.add('Add special characters.');
     }
 
-    if (!dictionary.containsCommonWord(password.toLowerCase())) {
+    if (!containsCommonWord(password.toLowerCase())) {
       score += 2;
     } else {
       reasons.add('Avoid common dictionary words.');
