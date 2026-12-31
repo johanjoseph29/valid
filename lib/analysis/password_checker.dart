@@ -35,7 +35,11 @@ class PasswordChecker {
     if (password.length >= minLength) {
       score += 2;
     } else {
-      reasons.add('Password is shorter than 12 characters.');
+      reasons.add('Use at least $minLength characters.');
+    }
+
+    if (password.length >= 16) {
+      score++;
     }
 
     bool hasLowercase = RegExp(r'[a-z]').hasMatch(password);
@@ -67,21 +71,22 @@ class PasswordChecker {
       reasons.add('Add special characters.');
     }
 
-    String normalized = password.toLowerCase();
-
-    if (dictionary.containsCommonWord(normalized)) {
-      score -= 2;
-      reasons.add('Password contains a common dictionary word.');
+    if (!dictionary.containsCommonWord(password.toLowerCase())) {
+      score += 2;
+    } else {
+      reasons.add('Avoid common dictionary words.');
     }
 
-    if (_hasRepeatedCharacters(password)) {
-      score -= 1;
-      reasons.add('Password contains repeated consecutive characters.');
+    if (!_hasRepeatedCharacters(password)) {
+      score++;
+    } else {
+      reasons.add('Avoid repeated consecutive characters.');
     }
 
-    if (_hasSequentialCharacters(password)) {
-      score -= 1;
-      reasons.add('Password contains sequential characters.');
+    if (!_hasSequentialCharacters(password)) {
+      score++;
+    } else {
+      reasons.add('Avoid sequential characters.');
     }
 
     score = score.clamp(0, 10);
