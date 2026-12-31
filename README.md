@@ -1,106 +1,95 @@
 # Password Analyzer
 
-A password analysis engine built using **Dart and Flutter**, designed to evaluate password strength through multiple validation techniques and efficient Trie-based dictionary matching.
-
-## Overview
-
-The Password Analyzer evaluates passwords based on length, character diversity, repeated patterns, sequential characters, and common dictionary words.
-
-The project focuses on implementing an efficient password analysis engine while exploring data structures and performance optimization.
+A password strength analysis engine built using **Dart and Flutter**, featuring Trie-based dictionary matching and performance optimization.
 
 ## Features
 
 - Password strength classification.
-- Minimum password length validation.
-- Uppercase and lowercase character detection.
-- Digit and special character detection.
-- Repeated character detection.
-- Sequential character detection.
-- Common dictionary word detection using Trie.
-- Password strength scoring system.
-- Feedback explaining potential password weaknesses.
+- Character diversity and length validation.
+- Common dictionary word detection.
+- Repeated and sequential pattern detection.
+- Feedback explaining password weaknesses.
+- Trie-based optimized dictionary matching.
 
-## Technical Implementation
+## Algorithm Optimization
 
-### Trie-Based Dictionary Matching
+Initially, I implemented dictionary matching using a HashSet. However, detecting dictionary words within passwords required generating and checking multiple substrings.
 
-Initially, common-word detection was implemented using a HashSet.
+I explored a Trie-based approach to optimize this operation and benchmarked both implementations using 10,000 randomly generated passwords.
 
-However, detecting dictionary words within a password required generating and checking multiple substrings.
+### Performance Comparison
 
-To optimize this process, I explored a Trie-based implementation.
-
-Both approaches were benchmarked using 10,000 generated passwords.
-
-**Initial Benchmark Results**
-
-| Metric | HashSet | Trie |
+| Metric | Trie | HashDictionary |
 |---|---:|---:|
-| Execution time | 109.263 ms | 22.562 ms |
-| Average time/password | 10.9263 µs | 2.2562 µs |
+| Full Analysis | 24.422 ms | 117.548 ms |
+| Dictionary Lookup | 7.889 ms | 98.732 ms |
 
-**Results:**
-- Trie achieved approximately 4.84× faster execution.
-- Both implementations produced identical password classifications.
+- **4.81× faster** full password analysis using Trie.
+- **12.52× faster** dictionary lookup using Trie.
 - Zero classification mismatches.
+- Both implementations produced identical strength distributions.
 
-Based on these results, Trie was selected for the final password analyzer.
+Based on these results, Trie was selected for the final implementation.
 
-*Note: These are initial local benchmark results. Actual performance may vary depending on the dataset and execution environment.*
+## Benchmark Environment
 
-## Tech Stack
+| Component | Configuration |
+|---|---|
+| OS | Windows |
+| Language | Dart |
+| IDE | Visual Studio Code |
+| Runtime | Dart SDK |
+| Test Dataset | 10,000 passwords |
+| Dictionary Size | 15 words |
+| Random Seed | 42 |
+| Timer | Dart Stopwatch |
 
-- **Language:** Dart
-- **Framework:** Flutter
-- **Data Structure:** Trie
-- **Development Tools:** VS Code
+*Results represent one benchmark run and may vary depending on hardware and system load.*
 
 ## Project Structure
 
 ```text
-lib/
-├── analysis/
-│   └── password_checker.dart
-├── core/
-│   ├── trie.dart
-│   └── hash_dictionary.dart
-└── ui/
-    └── main.dart
+password_analyzer/
+├── bin/
+│   └── benchmark.dart
+├── lib/
+│   ├── analysis/
+│   │   └── password_checker.dart
+│   ├── core/
+│   │   ├── trie.dart
+│   │   └── hash_dictionary.dart
+│   └── ui/
+│       └── main.dart
+├── pubspec.yaml
+└── README.md
 ```
 
-The HashDictionary implementation was used during development and performance comparison. Trie is used for dictionary matching in the final analyzer.
+## Technologies
+
+- Dart
+- Flutter
+- Trie (Prefix Tree)
+- HashSet
+- Stopwatch
 
 ## Getting Started
 
-### Clone the Repository
-
 ```bash
 git clone <your-repository-url>
-```
-
-### Navigate to the Project
-
-```bash
 cd password_analyzer
-```
-
-### Install Dependencies
-
-```bash
 flutter pub get
+flutter run
 ```
 
-### Run the Application
+Run the benchmark:
 
 ```bash
-flutter run
+dart run bin/benchmark.dart
 ```
 
 ## Future Improvements
 
-- Expand the common-word dictionary.
-- Improve password strength estimation.
-- Implement stronger password suggestions.
-- Improve pattern and Unicode detection.
-- Further optimize dictionary matching.
-
+- Larger dictionary datasets.
+- Advanced password pattern detection.
+- Intelligent password suggestions.
+- Further performance optimization.
