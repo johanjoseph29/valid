@@ -1,177 +1,59 @@
-import 'package:flutter/material.dart';
 
-import '../analysis/password_checker.dart';
 import '../core/trie.dart';
+import '../analysis/password_checker.dart';
 
-void main() => runApp(const TrieTestApp());
+void main() {
+  // 1. Create Trie
+  PrefixTree dictionary = PrefixTree();
 
-class TrieTestApp extends StatelessWidget {
-  const TrieTestApp({super.key});
+  // 2. Insert common words
+  List<String> commonWords = [
+    'password',
+    'admin',
+    'welcome',
+    'hello',
+    'johan',
+    'computer',
+    'dragon',
+    'qwerty',
+    'monkey',
+    'football',
+  ];
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Trie Password Checker',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-      ),
-      home: const TrieTestPage(),
-    );
-  }
-}
-
-class TrieTestPage extends StatefulWidget {
-  const TrieTestPage({super.key});
-
-  @override
-  State<TrieTestPage> createState() => _TrieTestPageState();
-}
-
-class _TrieTestPageState extends State<TrieTestPage> {
-  PrefixTree _tree = PrefixTree();
-
-  final List<String> _words = [];
-
-  final TextEditingController _input = TextEditingController();
-
-  String _result = 'Insert common words, then test a password.';
-
-  @override
-  void dispose() {
-    _input.dispose();
-    super.dispose();
+  for (String word in commonWords) {
+    dictionary.insert(word);
   }
 
-  String get _text => _input.text.trim();
+  // 3. Create PasswordChecker
+  PasswordChecker checker = PasswordChecker(dictionary);
 
-  void _insert() {
-    final word = _text;
+  // 4. Test passwords
+  List<String> passwords = [
+    'password123',
+    'hello123',
+    'Johan123',
+    'hiHello341',
+    'Johan@2026Secure',
+    'X7#mP9!vQ2@z',
+    'Abc12345!@#',
+    'P@ssword999',
+  ];
 
-    if (word.isEmpty) {
-      setState(() => _result = 'Enter a word first.');
-      return;
+  // 5. Analyze each password
+  for (String password in passwords) {
+    PasswordReport report = checker.check(password);
+
+    print('\n================================');
+    print('Password: $password');
+    print('Score: ${report.score}/10');
+    print('Strength: ${report.label}');
+
+    print('\nReasons:');
+
+    for (String reason in report.reasons) {
+      print('- $reason');
     }
 
-    setState(() {
-      if (_words.contains(word)) {
-        _result = '"$word" already exists.';
-      } else {
-        _tree.insert(word);
-        _words.add(word);
-        _result = 'Inserted "$word".';
-      }
-      _input.clear();
-    });
-  }
-
-  void _check() {
-    final input = _text;
-
-    if (input.isEmpty) {
-      setState(() => _result = 'Enter a password to check.');
-      return;
-    }
-
-    final report = PasswordChecker(_tree).check(input);
-
-    setState(() {
-      final reasons = report.reasons.isEmpty
-          ? 'No weaknesses found.'
-          : report.reasons.map((r) => '- $r').join('\n');
-
-      _result = 'Strength: ${report.label} (${report.score}/6)\n$reasons';
-    });
-  }
-
-  void _clearAll() {
-    setState(() {
-      _tree = PrefixTree();
-      _words.clear();
-      _input.clear();
-      _result = 'Trie cleared.';
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trie Password Checker'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _input,
-              decoration: const InputDecoration(
-                labelText: 'Word or password',
-                hintText: 'Example: mypassword123',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _check(),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _insert,
-                    child: const Text('Insert Word'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _check,
-                    child: const Text('Check Password'),
-                  ),
-                ),
-                IconButton(
-                  onPressed: _clearAll,
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Clear all',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  _result,
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Common words (${_words.length})',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _words.isEmpty
-                  ? const Center(
-                child: Text('No common words inserted yet.'),
-              )
-                  : ListView.builder(
-                itemCount: _words.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.text_fields),
-                    title: Text(_words[index]),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    print('================================');
   }
 }
