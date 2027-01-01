@@ -19,4 +19,19 @@ class HashDictionary {
 
     return false;
   }
+  bool hashContainsSubstring(
+      String password, Set<String> hashSet) {
+
+    for (int i = 0; i < password.length; i++) {
+      for (int j = i + 1; j <= password.length; j++) {
+        final substring = password.substring(i, j);
+
+        if (hashSet.contains(substring)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
 }

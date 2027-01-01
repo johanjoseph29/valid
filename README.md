@@ -1,95 +1,77 @@
 # Password Analyzer
 
-A password strength analysis engine built using **Dart and Flutter**, featuring Trie-based dictionary matching and performance optimization.
+A Dart-based password analyzer that detects common passwords using **Trie and HashSet** data structures.
 
 ## Features
 
-- Password strength classification.
-- Character diversity and length validation.
-- Common dictionary word detection.
-- Repeated and sequential pattern detection.
-- Feedback explaining password weaknesses.
-- Trie-based optimized dictionary matching.
-
-## Algorithm Optimization
-
-Initially, I implemented dictionary matching using a HashSet. However, detecting dictionary words within passwords required generating and checking multiple substrings.
-
-I explored a Trie-based approach to optimize this operation and benchmarked both implementations using 10,000 randomly generated passwords.
-
-### Performance Comparison
-
-| Metric | Trie | HashDictionary |
-|---|---:|---:|
-| Full Analysis | 24.422 ms | 117.548 ms |
-| Dictionary Lookup | 7.889 ms | 98.732 ms |
-
-- **4.81× faster** full password analysis using Trie.
-- **12.52× faster** dictionary lookup using Trie.
-- Zero classification mismatches.
-- Both implementations produced identical strength distributions.
-
-Based on these results, Trie was selected for the final implementation.
+- Trie-based common-word detection.
+- HashSet-based substring detection.
+- RockYou dataset integration.
+- Performance comparison between Trie and HashSet.
+- Testing across different password lengths and match scenarios.
 
 ## Benchmark Environment
 
-| Component | Configuration |
+| Component | Details |
 |---|---|
-| OS | Windows |
 | Language | Dart |
-| IDE | Visual Studio Code |
-| Runtime | Dart SDK |
-| Test Dataset | 10,000 passwords |
-| Dictionary Size | 15 words |
-| Random Seed | 42 |
-| Timer | Dart Stopwatch |
+| Dataset | RockYou |
+| Dataset entries | 14,344,391 |
+| Operating System | Windows |
+| RAM | 16 GB |
+| Processor | AMD Ryzen 5 5600H |
 
-*Results represent one benchmark run and may vary depending on hardware and system load.*
+## Benchmark Results
+
+Tested using approximately 14.3 million entries from the RockYou dataset.
+
+| Metric | HashSet | Trie | Better |
+|---|---:|---:|---|
+| Dataset Loading | 6.7 s | 30 s | HashSet |
+| Early Match | Faster | Slower | HashSet |
+| Late Match | Slower | Faster | Trie |
+| No Match | Slower | Faster | Trie |
+
+### Results Summary
+
+- HashSet demonstrated faster dataset loading and early-match detection.
+- Trie performed better in late-match and no-match scenarios, especially with longer passwords.
+- Trie avoids generating every possible substring during detection.
+
+**Conclusion:** HashSet offers faster dataset loading and early-match detection, while Trie provides better substring-search performance in many late-match and no-match scenarios.
+
+*Results are from an initial experimental run and require further validation.*
 
 ## Project Structure
 
 ```text
-password_analyzer/
-├── bin/
-│   └── benchmark.dart
-├── lib/
-│   ├── analysis/
-│   │   └── password_checker.dart
-│   ├── core/
-│   │   ├── trie.dart
-│   │   └── hash_dictionary.dart
-│   └── ui/
-│       └── main.dart
-├── pubspec.yaml
-└── README.md
+lib/
+  core/
+    trie.dart
+
+bin/
+  benchmark_rockyou.dart
+  benchmark_comparison.dart
+  dataset/
+    rockyou.txt
 ```
+
+## Running the Application
+
+```bash
+flutter run
+```
+
+## Benchmark Availability
+
+Benchmark scripts and the RockYou dataset are currently used locally and are not included in the GitHub repository.
+
+To reproduce the experiments, the benchmark scripts and a locally available RockYou dataset are required.
 
 ## Technologies
 
 - Dart
 - Flutter
-- Trie (Prefix Tree)
+- Trie
 - HashSet
-- Stopwatch
-
-## Getting Started
-
-```bash
-git clone <your-repository-url>
-cd password_analyzer
-flutter pub get
-flutter run
-```
-
-Run the benchmark:
-
-```bash
-dart run bin/benchmark.dart
-```
-
-## Future Improvements
-
-- Larger dictionary datasets.
-- Advanced password pattern detection.
-- Intelligent password suggestions.
-- Further performance optimization.
+- RockYou Password Dataset

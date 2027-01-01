@@ -35,7 +35,7 @@ void main() {
   final trieChecker = PasswordChecker(trie.containsCommonWord);
   final hashChecker = PasswordChecker(hash.containsCommonWord);
 
-  const totalPasswords = 10000;
+  const totalPasswords = 1000000;
   final random = Random(42);
 
   const characters =
